@@ -1179,6 +1179,7 @@ static int imx219_probe(struct i2c_client *client)
 {
 	struct device *dev = &client->dev;
 	struct imx219 *imx219;
+	char facing[2];
 	int ret;
 
 	imx219 = devm_kzalloc(&client->dev, sizeof(*imx219), GFP_KERNEL);
@@ -1290,6 +1291,16 @@ static int imx219_probe(struct i2c_client *client)
 
 	pm_runtime_set_active(dev);
 	pm_runtime_enable(dev);
+
+	memset(facing, 0, sizeof(facing));
+	if (strcmp(imx219->module_facing, "back") == 0)
+		facing[0] = 'b';
+	else
+		facing[0] = 'f';
+
+	snprintf(imx219->sd.name, sizeof(imx219->sd.name), "m%02d_%s_%s %s",
+		 imx219->module_index, facing, client->name,
+		 dev_name(imx219->sd.dev));
 
 	ret = v4l2_async_register_subdev_sensor(&imx219->sd);
 	if (ret < 0) {
